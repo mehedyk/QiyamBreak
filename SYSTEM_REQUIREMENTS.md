@@ -55,11 +55,11 @@ No Python installation needed. Just download and run.
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| PyQt6 | 6.6.0+ | GUI framework — windows, themes, widgets |
+| PyQt6 | 6.6.0+ | GUI framework & QtMultimedia audio (`QSoundEffect`) |
 | pyinstaller | 6.0.0+ | Building executables (dev only) |
 
 All other imports are from Python's standard library:
-`json`, `os`, `sys`, `pathlib`, `threading`, `time`, `random`, `typing`, `fcntl` (Linux)
+`json`, `math`, `os`, `sys`, `pathlib`, `re`, `struct`, `tempfile`, `threading`, `time`, `random`, `typing`, `wave`, `winreg` (Windows), `msvcrt` (Windows), `fcntl` (Linux)
 
 ### Building the Executable
 
@@ -105,7 +105,7 @@ gnome-extensions enable appindicatorsupport@rgcjonas.gmail.com
 
 - **Minimum resolution:** 1024 × 768
 - **The fullscreen overlay** is designed for 1080p and above. It scales down gracefully but 768p will be tight.
-- **Multi-monitor:** The overlay covers the primary monitor. Secondary monitor support is planned for v1.1.
+- **Multi-monitor:** Full support — the primary monitor displays the full break overlay while every secondary monitor shows a serene `MirrorOverlay` with a daily dua and synced countdown ring.
 - **HiDPI / 4K:** Fully supported via Qt's automatic scaling.
 - **Dark/light mode:** QiyamBreak uses its own theming — unaffected by system dark/light mode.
 
@@ -157,4 +157,4 @@ If your antivirus flags it:
 
 ---
 
-*Last updated: 2026-04-23*
+*Last updated: 2026-12-17*
