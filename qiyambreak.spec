@@ -27,6 +27,12 @@ a = Analysis(
         ('content/*.json', 'content'),
         ('themes/*.json',  'themes'),
         ('assets/',        'assets'),
+        # In-app documentation tabs (About window) + license
+        ('PRIVACY_POLICY.md',      '.'),
+        ('TERMS_OF_USE.md',        '.'),
+        ('SYSTEM_REQUIREMENTS.md', '.'),
+        ('CHANGELOG.md',           '.'),
+        ('LICENSE',                '.'),
         # PyQt6 runtime data (platform plugins, translations, etc.)
         *qt_datas,
     ],
@@ -35,6 +41,7 @@ a = Analysis(
         'PyQt6.QtCore',
         'PyQt6.QtWidgets',
         'PyQt6.QtGui',
+        'PyQt6.QtMultimedia',
         'PyQt6.QtNetwork',
         'PyQt6.sip',
     ],
