@@ -5,6 +5,7 @@ Security: JSON only (no pickle), type-checked, range-clamped.
 """
 
 import json
+import math
 import os
 import sys
 from pathlib import Path
@@ -15,7 +16,7 @@ from typing import Any
 _SCHEMA: dict[str, tuple] = {
     "sit_minutes":          (int,   5,   180,  30),
     "break_seconds":        (int,   30,  300,  120),
-    "theme":                (str,   None, None, "fajr_dawn"),
+    "theme":                (str,   None, None, "mosque_noor"),
     "random_theme":         (bool,  None, None, False),
     "show_games":           (bool,  None, None, True),
     "show_duas":            (bool,  None, None, True),
@@ -23,9 +24,8 @@ _SCHEMA: dict[str, tuple] = {
     "typing_mode":          (str,   None, None, "accuracy"),  # "accuracy" or "timed"
     "sound_enabled":        (bool,  None, None, True),
     "start_on_boot":        (bool,  None, None, False),
-    "language":             (str,   None, None, "en"),
     "game_rotation":        (list,  None, None, ["typing", "reflex", "math",
-                                                  "breathing", "memory", "posture"]),
+                                                  "breathing", "posture", "dhikr"]),
     "first_run":            (bool,  None, None, True),
     "total_breaks_taken":   (int,   0,    999999, 0),
     "typing_best_wpm":      (float, 0.0,  300.0,  0.0),
@@ -33,14 +33,13 @@ _SCHEMA: dict[str, tuple] = {
 }
 
 _VALID_THEMES = [
-    "fajr_dawn", "night_qadr", "desert_sand", "al_andalus", "layl",
-    "noor", "forest_dhikr", "madina_blue", "amber_terminal",
+    "mosque_noor", "fajr_dawn", "night_qadr", "desert_sand", "al_andalus",
+    "layl", "noor", "forest_dhikr", "madina_blue", "amber_terminal",
     "kufic_geometry", "olive_gold", "storm_urgency", "sakura", "random"
 ]
 
 _VALID_TYPING_MODES = ["accuracy", "timed"]
-_VALID_LANGUAGES    = ["en"]
-_VALID_GAMES        = ["typing", "reflex", "math", "breathing", "memory", "posture"]
+_VALID_GAMES        = ["typing", "reflex", "math", "breathing", "posture", "dhikr"]
 
 
 def _get_config_path() -> Path:
@@ -48,10 +47,8 @@ def _get_config_path() -> Path:
     if sys.platform == "win32":
         base = Path(os.environ.get("APPDATA", Path.home()))
     else:
-        base = Path.home() / ".config"
-    config_dir = base / "QiyamBreak"
-    config_dir.mkdir(parents=True, exist_ok=True)
-    return config_dir / "config.json"
+        base = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+    return base / "QiyamBreak" / "config.json"
 
 
 def _sanitize_string(value: str, max_len: int = 64) -> str:
@@ -84,6 +81,8 @@ def _validate_field(key: str, value: Any) -> Any:
             value = int(value)
         elif expected_type == float:
             value = float(value)
+            if not math.isfinite(value):
+                return default
         elif expected_type == str:
             value = _sanitize_string(str(value))
         elif expected_type == list:
@@ -104,12 +103,16 @@ def _validate_field(key: str, value: Any) -> Any:
         return default
     if key == "typing_mode" and value not in _VALID_TYPING_MODES:
         return default
-    if key == "language" and value not in _VALID_LANGUAGES:
-        return default
     if key == "game_rotation":
-        value = [g for g in value if g in _VALID_GAMES]
-        if not value:
+        migrated = []
+        for g in value:
+            if g == "memory":
+                g = "dhikr"
+            if g in _VALID_GAMES and g not in migrated:
+                migrated.append(g)
+        if not migrated:
             return default
+        value = migrated
 
     return value
 
@@ -123,15 +126,15 @@ def load_config() -> dict:
     config_path = _get_config_path()
     raw: dict = {}
 
-    if config_path.exists():
-        try:
+    try:
+        if config_path.exists():
             with open(config_path, "r", encoding="utf-8") as f:
                 content = f.read(65536)  # 64 KB cap — config should never be larger
                 raw = json.loads(content)
             if not isinstance(raw, dict):
                 raw = {}
-        except (json.JSONDecodeError, OSError, MemoryError):
-            raw = {}
+    except (json.JSONDecodeError, OSError, MemoryError):
+        raw = {}
 
     # Build validated config: start from defaults, overlay validated values
     validated: dict = {}
@@ -157,6 +160,7 @@ def save_config(config: dict) -> bool:
         safe[key] = _validate_field(key, value)
 
     try:
+        config_path.parent.mkdir(parents=True, exist_ok=True)
         # Write to temp file first, then atomic rename (prevents corrupt config on crash)
         tmp_path = config_path.with_suffix(".tmp")
         with open(tmp_path, "w", encoding="utf-8") as f:
