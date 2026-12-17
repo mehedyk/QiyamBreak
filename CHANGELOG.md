@@ -5,6 +5,37 @@ Format: [Version] — Date — Summary
 
 ---
 
+## [1.1.0] — 2026-12-17
+
+### Visual Overhaul, Multi-Monitor, Audio & Dhikr Counter
+
+**Visual & Geometric Design (`motifs.py`, `fonts.py`):**
+- Added **Mosque Noor** as the 14th theme and new default palette (deep emerald marble, warm gold, ivory)
+- Replaced emoji placeholders with custom `QPainter` vector motifs: drifting 8-point-star khatam backdrop (`StarPattern`), animated progress ring with heartbeat pulse (`CountdownRing`), and circular icon medallions (`IconBadge`, `Icons`)
+- Bundled and registered `Noto Naskh Arabic`, `Noto Sans Arabic`, and `DejaVu Sans` fonts via `fonts.py` so Arabic and Latin typography render consistently cross-platform
+- Adaptive compact layout for 768p displays (`1024×768`) with full unclipped card rendering
+
+**Multi-Monitor Support (`overlay.py`, `main.py`):**
+- Primary monitor shows the full break overlay; secondary monitors display a serene `MirrorOverlay` with the star-pattern backdrop, a calm daily dua, and a synced countdown ring
+- Secondary mirrors lock until the minimum break timer finishes and close cleanly on dismiss
+
+**Mini Games (`games.py`):**
+- Added **Dhikr Counter** (`DhikrGame`) — interactive tasbih counter for SubhanAllah (33), Alhamdulillah (33), and Allahu Akbar (34)
+- Theme-aware color contrast across all 6 games (including light themes like Noor)
+- Safe timer lifecycle management and completion guards across all games
+
+**Audio & Autostart (`sound.py`, `boot.py`):**
+- Synthesized two-tone glass chime (`chime.wav`) played via `PyQt6.QtMultimedia.QSoundEffect` at break start
+- Cross-platform launch-on-boot (`boot.py`): Windows Registry (`HKCU\...\Run`) and Linux XDG `.desktop` autostart
+
+**Settings, Tray & Content:**
+- Upgraded Settings Appearance tab to an interactive theme swatch grid covering all 14 themes
+- Expanded Islamic content to **18 curated duas** (with occasion tags) and **14 reminders**
+- Improved tray status tracking while paused or on an active break, plus clean multi-table Markdown rendering in the About window
+- Bundled in-app `.md` documentation files and `QtMultimedia` in `qiyambreak.spec`
+
+---
+
 ## [1.0.2] — 2026-04-23
 
 ### Initial Release 🎉
