@@ -33,6 +33,10 @@ App icons in all required sizes.
 Icon design: Navy circle with gold ring, crescent moon and star,
 "Q" letter below — Fajr Dawn theme colours (#1B3A5C navy, #C8860A gold).
 
-Note: The system tray icon shown while the app is running is generated
-programmatically in tray.py and does not use these files.
-These icons are for the OS application launcher and executable.
+Note: When running, the system tray uses `assets/icons/qiyambreak.png` / `.ico` for the active state and a programmatically drawn 8-point star (`tray.py` / `motifs.py`) for the paused state.
+
+## sounds/
+
+| File | Format | Used for |
+|------|--------|----------|
+| chime.wav | 22.05 kHz mono 16-bit PCM WAV | Gentle two-tone notification chime when a break begins (synthesized by `sound.py` if absent) |
