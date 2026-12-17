@@ -10,13 +10,13 @@ Complete step-by-step guide for running and building QiyamBreak. Written for som
 2. [Install Python](#2-install-python)
 3. [Get the Code](#3-get-the-code)
 4. [Create a Virtual Environment](#4-create-a-virtual-environment)
-5. [Inst1all Dependencies](#5-install-dependencies)
+5. [Install Dependencies](#5-install-dependencies)
 6. [Run from Source (Development)](#6-run-from-source-development)
 7. [Using the App](#7-using-the-app)
 8. [Build the Executable (.exe / Linux binary)](#8-build-the-executable)
 9. [Run on Startup (Optional)](#9-run-on-startup-optional)
 10. [Uninstalling](#10-uninstalling)
-1. [Troubleshooting](#11-troubleshooting)
+11. [Troubleshooting](#11-troubleshooting)
 
 ---
 
@@ -103,6 +103,10 @@ QiyamBreak/
 ├── main.py
 ├── timer.py
 ├── overlay.py
+├── motifs.py
+├── fonts.py
+├── sound.py
+├── boot.py
 ├── tray.py
 ├── settings.py
 ├── about.py
@@ -113,6 +117,7 @@ QiyamBreak/
 ├── content/
 ├── themes/
 ├── assets/
+├── tests/
 ├── requirements.txt
 ├── qiyambreak.spec
 ├── LICENSE
@@ -207,52 +212,53 @@ QiyamBreak starts silently. No window appears — it goes straight to the system
 
 ### Finding the tray icon
 
-**Windows:** Look at the bottom-right corner of your taskbar. Click the small **^** (up arrow) to reveal hidden tray icons. You'll see an orange circle with a **Q** — that's QiyamBreak.
+**Windows:** Look at the bottom-right corner of your taskbar. Click the small **^** (up arrow) to reveal hidden tray icons. You'll see the QiyamBreak icon (and a muted grey 8-point star while paused).
 
 **Linux:** Depends on your desktop. On KDE it's in the panel by default. On GNOME you need the AppIndicator extension (see Troubleshooting). On XFCE it appears in the notification area.
 
 ### Tray right-click menu
 
-Right-click the **Q** icon to see:
+Right-click the tray icon to see:
 
 ```
-🟢  Running — 00:00 elapsed — 30:00 until break   ← live status
-─────────────────────────────────────────────────
-⏸  Pause
-─────────────────────────────────────────────────
-🧪  Test Break Now          ← triggers the overlay immediately
-⚙️  Settings                ← open the settings window
-ℹ️  About / Privacy / Terms ← open the about window
-─────────────────────────────────────────────────
-✕  Quit QiyamBreak
+Running — 00:00 elapsed · 30:00 until break   ← live status
+─────────────────────────────────────────────
+Pause
+─────────────────────────────────────────────
+Test break now          ← triggers the overlay immediately
+Settings                ← open the settings window
+About · Privacy · Terms ← open the about window
+─────────────────────────────────────────────
+Quit QiyamBreak
 ```
 
 ### Testing the overlay
 
-Click **"🧪 Test Break Now"** to immediately see what the break overlay looks like. The overlay will cover your entire screen — this is intentional. The dismiss button unlocks after 30 seconds.
+Click **"Test break now"** to immediately see what the break overlay looks like. The overlay covers your primary screen (and places calm mirror windows on secondary monitors) — this is intentional. The dismiss button unlocks after the configured minimum break duration (30s minimum).
 
 ### Settings window
 
-Click **"⚙️ Settings"** to open the settings dialog. It has four tabs:
+Click **"Settings"** to open the settings dialog. It has five tabs:
 
 - **Timer** — sitting duration (5–120 min), minimum break length (30–300s), startup toggle, sound toggle
-- **Themes** — pick from 13 themes or enable random theme mode
+- **Appearance** — pick from 14 themes via visual swatch grid or enable random theme mode
 - **Content** — toggle duas, tasks, games; set typing game mode
-- **Games** — choose which games appear in the break rotation
+- **Games** — choose which of the 6 games appear in the break rotation
+- **About** — version, author, license, and config file location
 
 Click **"Save Settings"** to apply. Changes take effect on the next break.
 
 ### About window
 
-Click **"ℹ️ About / Privacy / Terms"** in the tray menu to open the About window. It has five tabs:
+Click **"About · Privacy · Terms"** in the tray menu to open the About window. It has five tabs:
 
 - **About** — app info, author, health research basis, privacy summary
-- **Privacy Policy** — full details of what is and isn't collected
-- **Terms of Use** — license summary, health disclaimer, acceptable use
-- **System Requirements** — OS, RAM, display, desktop environment compatibility
-- **Changelog** — v1.0 features and v2.0 roadmap
+- **Privacy** — full details of what is and isn't collected
+- **Terms** — license summary, health disclaimer, acceptable use
+- **Requirements** — OS, RAM, display, desktop environment compatibility
+- **Changelog** — v1.0 & v1.1 features and v2.0 roadmap
 
-You can also reach the About window from within Settings via the **"ℹ️ About & Privacy"** button at the bottom left of the settings dialog.
+You can also reach the About window from within Settings via the **"About · Privacy"** button at the bottom of the settings dialog.
 
 ### Config file location
 
@@ -489,7 +495,7 @@ Expected with PyInstaller builds. Solutions in order of preference:
 
 ### The overlay doesn't cover my second monitor
 
-Known limitation — the overlay covers the primary monitor only. Multi-monitor support is planned for v1.1. Workaround: set your main working monitor as the primary display in your OS display settings.
+Multi-monitor mirror support is built into v1.1+ (`MirrorOverlay` in `overlay.py`). Ensure your monitors are properly arranged in your OS display settings. On Wayland (Linux), running with `QT_QPA_PLATFORM=xcb` gives the most consistent multi-monitor positioning.
 
 ### Wayland tray icon not showing (Linux)
 
@@ -529,8 +535,8 @@ Normal — give it 2–3 seconds on first launch. On Windows, check the hidden i
 
 ### About window / Privacy tab shows "[file not found]"
 
-The documentation `.md` files must be in the same folder as `main.py`. If you moved the executable without the docs folder, copy them back. The About window reads them from disk at runtime.
+The documentation `.md` files are bundled automatically inside executables built with `qiyambreak.spec`. When running from source, ensure the `.md` files stay in the same folder as `main.py`.
 
 ---
 
-*QiyamBreak v1.0 — Built by S.M. Mehedy Kawser. May Allah accept it.*
+*QiyamBreak v1.1 — Built by S.M. Mehedy Kawser. May Allah accept it.*
