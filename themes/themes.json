@@ -1,5 +1,20 @@
 [
   {
+    "id": "mosque_noor",
+    "name": "Mosque Noor",
+    "description": "Deep emerald marble with warm gold and ivory. The hush of a prayer hall at dusk — the signature QiyamBreak look.",
+    "bg_solid": "#06231f",
+    "text_primary": "#eef6f0",
+    "text_secondary": "#9ec4b4",
+    "text_arabic": "#f3e3b3",
+    "accent": "#d9b44a",
+    "card_bg": "#0c312c",
+    "card_border": "#245548",
+    "button_bg": "#d9b44a",
+    "button_text": "#06231f",
+    "button_hover": "#e8c968"
+  },
+  {
     "id": "fajr_dawn",
     "name": "Fajr Dawn",
     "description": "Soft violet-to-indigo dawn. The colour of the sky minutes before sunrise — peaceful and focused.",
