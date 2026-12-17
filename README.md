@@ -20,31 +20,34 @@ QiyamBreak makes this automatic — and makes the breaks worth taking.
 
 ### Core
 - ⏱ **Configurable sitting timer** — 5 to 120 minutes, adjustable anytime
-- 🖥 **Fullscreen break overlay** — covers entire screen, cannot be accidentally closed
+- 🖥 **Fullscreen break overlay** — covers primary screen plus calm `MirrorOverlay` windows on secondary monitors
 - 🔒 **Enforced minimum break** — 30-second floor, non-negotiable, user can increase it
+- 🔊 **Notification chime** — soft synthesized two-tone glass chime when a break begins
 - 🔔 **System tray** — lives silently in the notification area, zero taskbar clutter
+- 🚀 **Start on boot** — optional launch-at-login for Windows and Linux
 - 🔁 **Single-instance lock** — prevents duplicate processes running
 
 ### Themes
-- 🎨 **13 overlay themes** — each with full color palette, Arabic font support, QSS styling
+- 🎨 **14 overlay themes** — anchored by **Mosque Noor**, each with vector star-pattern backdrop, Arabic font support, and QSS styling
 - 🎲 **Random theme mode** — different theme every break
 
 ### Islamic Content
-- 📿 **15 curated duas** — Arabic script, transliteration, English meaning, hadith/Quran source
-- 📖 **12 Islamic reminders** — hadiths and Quranic ayahs on health, rest, dunya, and akhirah
+- 📿 **18 curated duas** — Arabic script, transliteration, English meaning, hadith/Quran source
+- 📖 **14 reminders** — hadiths, Quranic ayahs, and ergonomics research notes
 
 ### Break Activities
 - 💪 **12 break tasks** — walk 30 steps, drink water, back stretch, eye rest, shoulder rolls, box breathing, dhikr walk, neck stretch, wall posture check, calf raises, wrist stretch, look outside
 
-### Mini Games (5)
+### Mini Games (6)
 - ⌨️ **Typing Challenge** — WPM + accuracy stats, personal best tracking, 18 varied texts (transliterations, hadiths, tech quotes, wisdom)
 - ⚡ **Reflex Tap** — sequence memory, progressive difficulty up to 5 rounds
 - 🧮 **Mental Math** — 5 arithmetic questions, score + time tracked
-- 🌬️ **Breathing Pacer** — 4-cycle box breathing with animated phase labels
+- 🌬️ **Breathing Pacer** — 4-cycle box breathing with animated scaling disc
 - 🧱 **Posture Check** — 6-item interactive checklist
+- 📿 **Dhikr Counter** — interactive tasbih counter (SubhanAllah ×33, Alhamdulillah ×33, Allahu Akbar ×34)
 
 ### Settings & Customisation
-- ⚙️ **Full settings GUI** — tabbed window (Timer / Themes / Content / Games)
+- ⚙️ **Full settings GUI** — 5-tab window (Timer / Appearance / Content / Games / About) with visual theme swatch grid
 - 🎛 **Per-game rotation control** — toggle individual games on/off
 - 🔊 **Sound toggle**, startup toggle, typing mode selector (accuracy vs timed)
 
@@ -76,7 +79,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-QiyamBreak starts silently in your system tray. Right-click the orange **Q** icon to test a break or open settings.
+QiyamBreak starts silently in your system tray. Right-click the QiyamBreak tray icon to test a break or open settings.
 
 ---
 
@@ -100,28 +103,34 @@ QiyamBreak/
 │
 ├── main.py                  # Entry point — wires timer, tray, overlay, settings, about
 ├── timer.py                 # Sitting timer (threaded, pause/resume/reset)
-├── overlay.py               # Fullscreen break overlay window
+├── overlay.py               # Fullscreen break overlay + secondary monitor MirrorOverlay
+├── motifs.py                # QPainter vector geometry (StarPattern, CountdownRing, Icons)
+├── fonts.py                 # Registers bundled Arabic & Latin fonts with Qt
+├── sound.py                 # Synthesizes and plays the gentle break notification chime
+├── boot.py                  # Cross-platform launch-on-boot (Windows Registry / Linux .desktop)
 ├── tray.py                  # System tray icon and right-click menu
-├── settings.py              # Settings window (tabbed PyQt6 dialog)
-├── about.py                 # About window (Privacy / Terms / Requirements / Changelog tabs)
-├── games.py                 # All 5 mini games (Typing, Reflex, Math, Breathing, Posture)
+├── settings.py              # Settings window (5-tab PyQt6 dialog with theme swatch grid)
+├── about.py                 # About window (About / Privacy / Terms / Requirements / Changelog)
+├── games.py                 # All 6 mini games (Typing, Reflex, Math, Breathing, Posture, Dhikr)
 ├── config.py                # Config load/save — strict JSON validation, no pickle
 ├── content_loader.py        # Loads and randomly selects duas, tasks, reminders, texts
 ├── theme_manager.py         # Theme loading and QSS stylesheet generation
 │
 ├── content/
-│   ├── duas.json            # 15 duas — Arabic, transliteration, meaning, source
+│   ├── duas.json            # 18 duas — Arabic, transliteration, meaning, source
 │   ├── tasks.json           # 12 break activities with icons and instructions
-│   ├── reminders.json       # 12 hadiths and Quranic reminders with notes
+│   ├── reminders.json       # 14 hadiths, Quranic ayahs, and health notes
 │   └── typing_texts.json    # 18 typing game texts across 4 categories
 │
 ├── themes/
-│   └── themes.json          # 13 theme definitions (colors, gradients, QSS values)
+│   └── themes.json          # 14 theme definitions (colors, QSS palette tokens)
 │
 ├── assets/
 │   ├── fonts/               # Bundled fonts (Arabic + Latin)
-│   └── icons/               # App icons (.ico for Windows, .png for Linux)
+│   ├── icons/               # App icons (.ico for Windows, .png for Linux)
+│   └── sounds/              # Generated/bundled notification chime (.wav)
 │
+├── tests/                   # Automated test suite (unittest)
 ├── qiyambreak.spec          # PyInstaller build configuration
 ├── requirements.txt         # Python dependencies (PyQt6, pyinstaller)
 │
@@ -136,23 +145,24 @@ QiyamBreak/
 
 ---
 
-## The 13 Themes
+## The 14 Themes
 
 | # | Theme | Vibe |
 |---|-------|------|
-| 1 | **Fajr Dawn** | Blue-to-orange gradient, calm like pre-dawn |
-| 2 | **Night of Qadr** | Deep purple, stars, mystical |
-| 3 | **Desert Sand** | Warm Saharan beige and gold |
-| 4 | **Al-Andalus** | Deep crimson and gold, Moorish |
-| 5 | **Layl** | Pure black, minimal white — maximum focus |
-| 6 | **Noor** | Clean bright white, clinical clarity |
-| 7 | **Forest Dhikr** | Muted greens, earthy |
-| 8 | **Madina Blue** | Cool teal and cyan, serene |
-| 9 | **Amber Terminal** | Black + amber text — for developers |
-| 10 | **Kufic Geometry** | Black + white Islamic geometric style |
-| 11 | **Olive & Gold** | Olive green + gold, Quranic |
-| 12 | **Storm** | Dark grey + red — for overdue break alerts |
-| 13 | **Sakura** | Soft pink and white, gentle |
+| 1 | **Mosque Noor** | Deep emerald marble with warm gold and ivory — default look |
+| 2 | **Fajr Dawn** | Soft violet-to-indigo pre-dawn sky |
+| 3 | **Night of Qadr** | Deep midnight black and gold |
+| 4 | **Desert Sand** | Warm Saharan beige and terracotta |
+| 5 | **Al-Andalus** | Deep teal and mosaic gold, Andalusian palace |
+| 6 | **Layl (Night)** | Pure minimalist black — maximum focus |
+| 7 | **Noor (Light)** | Clean bright white, clinical clarity |
+| 8 | **Forest Dhikr** | Deep forest greens, earthy |
+| 9 | **Madina Blue** | Cool mosque-dome blues, serene |
+| 10 | **Amber Terminal** | Black + amber text — for developers |
+| 11 | **Kufic Geometry** | Deep indigo + crimson geometric accents |
+| 12 | **Olive & Gold** | Muted olive green + warm gold |
+| 13 | **Storm Urgency** | Slate blue-grey — for deadline focus |
+| 14 | **Sakura** | Deep plum and cherry blossom pink, gentle |
 
 ---
 
@@ -200,18 +210,18 @@ All of these are also readable **inside the app** via the About window — no br
 
 Three ways to open it:
 
-1. **Tray icon** → right-click → **ℹ️ About / Privacy / Terms**
-2. **Settings window** → **ℹ️ About & Privacy** button (bottom left)
-3. **Tray icon** → double-click → Settings → About & Privacy button
+1. **Tray icon** → right-click → **About · Privacy · Terms**
+2. **Settings window** → **About · Privacy** button (bottom right)
+3. **Tray icon** → double-click → Settings → About · Privacy button
 
-The About window has 5 tabs: About, Privacy Policy, Terms of Use, System Requirements, Changelog.
+The About window has 5 tabs: About, Privacy, Terms, Requirements, Changelog.
 
 ---
 
 ## Roadmap
 
-### v1.0 — Current
-Core timer, 13 themes, 5 games, duas, tasks, reminders, tray, settings, about window, full documentation, Windows + Linux builds.
+### v1.1 — Current
+Core timer, 14 themes (Mosque Noor default), 6 games (including Dhikr Counter), 18 duas, 14 reminders, vector motifs, bundled fonts, synthesized chime, multi-monitor mirror overlays, start-on-boot, swatch-grid settings, about window, Windows + Linux builds.
 
 ### v2.0 — Planned
 - Salah waqt reminders — local prayer time calculation (adhanpy, no internet needed)
