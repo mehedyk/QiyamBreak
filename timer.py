@@ -57,17 +57,19 @@ class SittingTimer:
         self._pause_event.set()  # Unblock if paused so thread can exit
         with self._lock:
             self._running = False
+            self._paused = False
 
     def pause(self) -> None:
         """Pause elapsed time counting (e.g. during a break)."""
-        self._paused = True
+        with self._lock:
+            self._paused = True
         self._pause_event.clear()
 
     def resume(self) -> None:
         """Resume counting with a fresh elapsed count."""
         with self._lock:
             self._elapsed = 0
-        self._paused = False
+            self._paused = False
         self._pause_event.set()
 
     def update_sit_minutes(self, sit_minutes: int) -> None:
