@@ -4,6 +4,7 @@ Tabbed dialog: About / Privacy Policy / Terms of Use / System Requirements
 All content rendered inside the app — no browser needed.
 """
 
+import sys
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, QUrl
@@ -15,42 +16,84 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtGui import QFont, QDesktopServices
 
 from theme_manager import theme_manager
+from motifs import IconBadge
+from fonts import arabic_family, latin_family, monospace_family
 
 
-_DOCS_DIR = Path(__file__).parent
+def _docs_dir() -> Path:
+    here = Path(__file__).parent
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass and (Path(meipass) / "PRIVACY_POLICY.md").exists():
+        return Path(meipass)
+    return here
 
 
 def _load_md(filename: str) -> str:
     """Load a markdown file and return its text. Returns fallback on error."""
-    path = _DOCS_DIR / filename
+    path = _docs_dir() / filename
     try:
         return path.read_text(encoding="utf-8")
     except (FileNotFoundError, OSError):
         return f"[{filename} not found. Please check your installation.]"
 
 
-def _md_to_html(text: str) -> str:
+def _is_light(color: str) -> bool:
+    from PyQt6.QtGui import QColor
+    q = QColor(color)
+    return q.isValid() and q.lightness() > 160
+
+
+def _md_to_html(text: str, theme: dict | None = None) -> str:
     """
     Minimal Markdown → HTML converter for the subset we use.
-    Handles: headings, bold, italic, tables, code, horizontal rules, links.
+    Handles: headings, bold, italic, tables, lists, blockquotes, code, hr, links.
     No external library needed.
     """
     import re
+    t = theme or {}
+    bg = t.get("bg_solid", "#1a1a1a")
+    light = _is_light(bg)
+    code_bg = t.get("card_bg", "#e8ecef" if light else "#2a2a2a")
+    bdr = t.get("card_border", "#cccccc" if light else "#444444")
+    link_c = "#1a5fb4" if light else "#64b5f6"
+    quote_c = t.get("text_secondary", "#555555" if light else "#aaaaaa")
+    text_p = t.get("text_primary", "#1a1a1a" if light else "#f0f0f0")
+
     lines = text.split("\n")
     html_lines = []
     in_table = False
+    table_has_header = False
+    in_list = False
     in_code_block = False
+
+    def close_list():
+        nonlocal in_list
+        if in_list:
+            html_lines.append("</ul>")
+            in_list = False
+
+    def close_table():
+        nonlocal in_table, table_has_header
+        if in_table:
+            html_lines.append("</table>")
+            in_table = False
+            table_has_header = False
 
     for line in lines:
         # Code blocks
         if line.strip().startswith("```"):
+            close_list()
+            close_table()
             if in_code_block:
                 html_lines.append("</pre>")
                 in_code_block = False
             else:
-                html_lines.append('<pre style="background:#1a1a1a;color:#e0e0e0;'
-                                  'padding:8px;border-radius:4px;font-family:monospace;'
-                                  'white-space:pre-wrap;font-size:12px;">')
+                html_lines.append(
+                    f'<pre style="background:{code_bg};color:{text_p};'
+                    f'border:1px solid {bdr};padding:8px;border-radius:4px;'
+                    f'font-family:{monospace_family()},monospace;'
+                    f'white-space:pre-wrap;font-size:12px;">'
+                )
                 in_code_block = True
             continue
 
@@ -60,32 +103,54 @@ def _md_to_html(text: str) -> str:
 
         # Horizontal rule
         if re.match(r"^---+$", line.strip()):
-            html_lines.append('<hr style="border:none;border-top:1px solid #444;margin:12px 0;">')
+            close_list()
+            close_table()
+            html_lines.append(f'<hr style="border:none;border-top:1px solid {bdr};margin:12px 0;">')
             continue
 
         # Tables
         if "|" in line and line.strip().startswith("|"):
+            close_list()
             if not in_table:
                 in_table = True
+                table_has_header = False
                 html_lines.append(
                     '<table style="border-collapse:collapse;width:100%;margin:8px 0;">'
                 )
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            if all(re.match(r"[-: ]+", c) for c in cells if c):
+            if all(re.fullmatch(r"[-: ]+", c) for c in cells if c):
                 continue  # separator row
-            is_header = not any(html_lines[-2:]) or "thead" not in " ".join(html_lines[-3:])
-            tag = "th" if in_table and len([l for l in html_lines if "<tr>" in l]) == 0 else "td"
+            tag = "th" if not table_has_header else "td"
+            table_has_header = True
             row = "".join(
-                f'<{tag} style="border:1px solid #444;padding:4px 8px;text-align:left;">'
-                f'{c}</{tag}>'
+                f'<{tag} style="border:1px solid {bdr};padding:5px 8px;text-align:left;">'
+                f'{_inline_md(c, code_bg, link_c)}</{tag}>'
                 for c in cells
             )
             html_lines.append(f"<tr>{row}</tr>")
             continue
         else:
-            if in_table:
-                html_lines.append("</table>")
-                in_table = False
+            close_table()
+
+        # Bullet list items
+        li_match = re.match(r"^\s*[-*]\s+(.*)", line)
+        if li_match:
+            if not in_list:
+                in_list = True
+                html_lines.append('<ul style="margin:4px 0 8px 18px;padding-left:12px;">')
+            html_lines.append(f'<li style="margin:2px 0;">{_inline_md(li_match.group(1), code_bg, link_c)}</li>')
+            continue
+        else:
+            close_list()
+
+        # Blockquote
+        bq_match = re.match(r"^>\s?(.*)", line)
+        if bq_match:
+            html_lines.append(
+                f'<p style="margin:6px 0;padding-left:10px;border-left:3px solid {bdr};'
+                f'color:{quote_c};font-style:italic;">{_inline_md(bq_match.group(1), code_bg, link_c)}</p>'
+            )
+            continue
 
         # Headings
         h_match = re.match(r"^(#{1,4})\s+(.*)", line)
@@ -95,7 +160,7 @@ def _md_to_html(text: str) -> str:
             margins = {1: "16px 0 8px", 2: "14px 0 6px", 3: "10px 0 4px", 4: "8px 0 4px"}
             size = sizes.get(level, "14px")
             margin = margins.get(level, "8px 0 4px")
-            content = _inline_md(h_match.group(2))
+            content = _inline_md(h_match.group(2), code_bg, link_c)
             html_lines.append(
                 f'<p style="font-size:{size};font-weight:bold;margin:{margin};">{content}</p>'
             )
@@ -103,24 +168,23 @@ def _md_to_html(text: str) -> str:
 
         # Blank line
         if not line.strip():
-            if in_table:
-                html_lines.append("</table>")
-                in_table = False
             html_lines.append("<br>")
             continue
 
         # Regular paragraph
-        html_lines.append(f'<p style="margin:3px 0;line-height:1.6;">{_inline_md(line)}</p>')
+        html_lines.append(
+            f'<p style="margin:3px 0;line-height:1.6;">{_inline_md(line, code_bg, link_c)}</p>'
+        )
 
-    if in_table:
-        html_lines.append("</table>")
+    close_list()
+    close_table()
     if in_code_block:
         html_lines.append("</pre>")
 
     return "\n".join(html_lines)
 
 
-def _inline_md(text: str) -> str:
+def _inline_md(text: str, code_bg: str = "#2a2a2a", link_color: str = "#64b5f6") -> str:
     """Process inline markdown: bold, italic, code, links."""
     import re
     # Escape HTML first
@@ -134,14 +198,14 @@ def _inline_md(text: str) -> str:
     # Inline code
     text = re.sub(
         r"`([^`]+)`",
-        r'<code style="background:#2a2a2a;padding:1px 4px;border-radius:3px;'
-        r'font-family:monospace;font-size:12px;">\1</code>',
+        rf'<code style="background:{code_bg};padding:1px 4px;border-radius:3px;'
+        rf'font-family:{monospace_family()},monospace;font-size:12px;">\1</code>',
         text
     )
     # Links [text](url)
     text = re.sub(
         r"\[([^\]]+)\]\(([^)]+)\)",
-        r'<a href="\2" style="color:#64b5f6;">\1</a>',
+        rf'<a href="\2" style="color:{link_color};">\1</a>',
         text
     )
     return text
@@ -151,7 +215,7 @@ def _scrollable_text(html: str, theme: dict) -> QScrollArea:
     """Wrap HTML content in a scrollable area."""
     bg = theme.get("bg_solid", "#1a1a1a")
     text_p = theme.get("text_primary", "#f0f0f0")
-    text_s = theme.get("text_secondary", "#aaaaaa")
+    link_c = "#1a5fb4" if _is_light(bg) else "#64b5f6"
 
     label = QLabel()
     label.setTextFormat(Qt.TextFormat.RichText)
@@ -166,12 +230,12 @@ def _scrollable_text(html: str, theme: dict) -> QScrollArea:
         QLabel {{
             color: {text_p};
             background-color: {bg};
-            font-family: 'Segoe UI', 'Ubuntu', sans-serif;
+            font-family: '{latin_family()}', 'DejaVu Sans', 'Ubuntu', sans-serif;
             font-size: 13px;
             padding: 16px;
             line-height: 1.6;
         }}
-        QLabel a {{ color: #64b5f6; }}
+        QLabel a {{ color: {link_c}; }}
     """)
     label.setText(html)
 
@@ -201,7 +265,7 @@ class AboutWindow(QDialog):
     About | Privacy Policy | Terms of Use | System Requirements | Changelog
     """
 
-    def __init__(self, config: dict, version: str = "1.0.2", parent=None):
+    def __init__(self, config: dict, version: str = "1.1.0", parent=None):
         super().__init__(parent)
         self._config = config
         self._version = version
@@ -209,7 +273,9 @@ class AboutWindow(QDialog):
         self.setMinimumSize(700, 560)
         self.setModal(False)  # Non-modal — user can use app while reading
 
-        theme_id = config.get("theme", "fajr_dawn")
+        theme_id = config.get("theme", "mosque_noor")
+        if theme_id == "random":
+            theme_id = "mosque_noor"
         self._theme = theme_manager.get_theme(theme_id)
         self.setStyleSheet(theme_manager.build_settings_qss(self._theme))
 
@@ -227,19 +293,20 @@ class AboutWindow(QDialog):
         # ── Tabs ──────────────────────────────────────────────────────────────
         tabs = QTabWidget()
         tabs.setDocumentMode(True)
-        tabs.addTab(self._build_about_tab(), "ℹ️  About")
-        tabs.addTab(self._build_doc_tab("PRIVACY_POLICY.md"), "🔒  Privacy")
-        tabs.addTab(self._build_doc_tab("TERMS_OF_USE.md"), "📄  Terms")
-        tabs.addTab(self._build_doc_tab("SYSTEM_REQUIREMENTS.md"), "💻  Requirements")
-        tabs.addTab(self._build_doc_tab("CHANGELOG.md"), "📋  Changelog")
+        tabs.addTab(self._build_about_tab(), "About")
+        tabs.addTab(self._build_doc_tab("PRIVACY_POLICY.md"), "Privacy")
+        tabs.addTab(self._build_doc_tab("TERMS_OF_USE.md"), "Terms")
+        tabs.addTab(self._build_doc_tab("SYSTEM_REQUIREMENTS.md"), "Requirements")
+        tabs.addTab(self._build_doc_tab("CHANGELOG.md"), "Changelog")
         layout.addWidget(tabs, 1)
 
         # ── Close button ──────────────────────────────────────────────────────
         btn_row = QHBoxLayout()
         btn_row.setContentsMargins(16, 8, 16, 0)
+        btn_row.setSpacing(10)
         btn_row.addStretch()
 
-        gh_btn = QPushButton("⭐  GitHub")
+        gh_btn = QPushButton("GitHub")
         gh_btn.clicked.connect(
             lambda: QDesktopServices.openUrl(QUrl("https://github.com/mehedyk/QiyamBreak"))
         )
@@ -259,8 +326,9 @@ class AboutWindow(QDialog):
         text_s = self._theme.get("text_secondary", "#aaa")
 
         frame = QFrame()
+        frame.setObjectName("AboutHeader")
         frame.setStyleSheet(f"""
-            QFrame {{
+            QFrame#AboutHeader {{
                 background-color: {bg};
                 border-bottom: 2px solid {accent};
                 padding: 0;
@@ -272,9 +340,9 @@ class AboutWindow(QDialog):
         layout.setContentsMargins(24, 16, 24, 16)
         layout.setSpacing(20)
 
-        # Logo placeholder — programmatic "Q" in accent color
-        logo = QLabel("🕌")
-        logo.setStyleSheet("font-size: 48px; background: transparent;")
+        # Logo — drawn crescent badge
+        logo = IconBadge("crescent", 56)
+        logo.set_theme(self._theme)
         layout.addWidget(logo)
 
         # App info
@@ -303,11 +371,10 @@ class AboutWindow(QDialog):
             badge.setStyleSheet(f"""
                 QLabel {{
                     background-color: {self._theme.get('card_border', '#333')};
-                    color: {text_s};
+                    color: {text_p};
                     border-radius: 4px;
                     padding: 2px 8px;
                     font-size: 11px;
-                    background: transparent;
                 }}
             """)
             meta_row.addWidget(badge)
@@ -340,8 +407,9 @@ class AboutWindow(QDialog):
 
         def section(title: str, rows: list[tuple[str, str]]) -> QFrame:
             frame = QFrame()
+            frame.setObjectName("AboutCard")
             frame.setStyleSheet(f"""
-                QFrame {{
+                QFrame#AboutCard {{
                     background-color: {card_bg};
                     border: 1px solid {card_bdr};
                     border-radius: 8px;
@@ -381,6 +449,8 @@ class AboutWindow(QDialog):
 
             return frame
 
+        link_c = "#1a5fb4" if _is_light(bg) else "#64b5f6"
+
         # App info card
         layout.addWidget(section("Application", [
             ("Name", "QiyamBreak — قيام بريك"),
@@ -388,15 +458,15 @@ class AboutWindow(QDialog):
             ("Platform", "Windows 10/11, Linux (x86_64)"),
             ("Framework", "Python 3.11+ with PyQt6"),
             ("License", "QSAL v1.0 — Source Available"),
-            ("Source code", '<a href="https://github.com/mehedyk/QiyamBreak" '
-                           'style="color:#64b5f6;">github.com/mehedyk/QiyamBreak</a>'),
+            ("Source code", f'<a href="https://github.com/mehedyk/QiyamBreak" '
+                           f'style="color:{link_c};">github.com/mehedyk/QiyamBreak</a>'),
         ]))
 
         # Author card
         layout.addWidget(section("Author", [
             ("Name", "S.M. Mehedy Kawser"),
-            ("GitHub", '<a href="https://github.com/mehedyk" style="color:#64b5f6;">github.com/mehedyk</a>'),
-            ("Portfolio", '<a href="https://mehedy.netlify.app" style="color:#64b5f6;">mehedy.netlify.app</a>'),
+            ("GitHub", f'<a href="https://github.com/mehedyk" style="color:{link_c};">github.com/mehedyk</a>'),
+            ("Portfolio", f'<a href="https://mehedy.netlify.app" style="color:{link_c};">mehedy.netlify.app</a>'),
             ("Intention", "Built for the Muslim community and all desk workers"),
         ]))
 
@@ -420,8 +490,9 @@ class AboutWindow(QDialog):
 
         # Ayah
         ayah_frame = QFrame()
+        ayah_frame.setObjectName("AyahCard")
         ayah_frame.setStyleSheet(
-            f"background-color: {card_bg}; border: 1px solid {card_bdr}; border-radius: 8px;"
+            f"QFrame#AyahCard {{ background-color: {card_bg}; border: 1px solid {card_bdr}; border-radius: 8px; }}"
         )
         ayah_layout = QVBoxLayout(ayah_frame)
         ayah_layout.setContentsMargins(20, 16, 20, 16)
@@ -429,8 +500,8 @@ class AboutWindow(QDialog):
         arabic = QLabel("وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِّلْعَالَمِينَ")
         arabic.setAlignment(Qt.AlignmentFlag.AlignCenter)
         arabic.setStyleSheet(
-            f"font-family: 'Amiri', 'Scheherazade New', serif; "
-            f"font-size: 20px; color: {self._theme.get('text_arabic', '#ddd')}; background: transparent;"
+            f"font-family: '{arabic_family()}', 'Amiri', 'Scheherazade New', serif; "
+            f"font-size: 22px; color: {self._theme.get('text_arabic', '#ddd')}; background: transparent;"
         )
         ayah_layout.addWidget(arabic)
 
@@ -452,5 +523,5 @@ class AboutWindow(QDialog):
     def _build_doc_tab(self, filename: str) -> QScrollArea:
         """Generic tab that renders a markdown file."""
         raw = _load_md(filename)
-        html = _md_to_html(raw)
+        html = _md_to_html(raw, self._theme)
         return _scrollable_text(html, self._theme)
