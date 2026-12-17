@@ -30,7 +30,6 @@ def _validate_dua(item: dict) -> bool:
     required = {"arabic", "transliteration", "meaning", "source"}
     return isinstance(item, dict) and required.issubset(item.keys())
 
-
 def _validate_task(item: dict) -> bool:
     required = {"title", "icon", "instruction", "duration_seconds"}
     return isinstance(item, dict) and required.issubset(item.keys())
@@ -61,6 +60,7 @@ class ContentLoader:
 
         # Track last shown IDs to avoid immediate repeats
         self._last_dua_id: Optional[int] = None
+        self._last_dua_mirror_id: Optional[int] = None
         self._last_task_id: Optional[int] = None
         self._last_reminder_id: Optional[int] = None
         self._last_typing_id: Optional[int] = None
@@ -107,6 +107,16 @@ class ContentLoader:
 
     def get_reminder(self) -> Optional[dict]:
         return self._pick(self._reminders, "_last_reminder_id")
+
+    def get_dua_mirror(self) -> Optional[dict]:
+        """
+        A short, standalone dua for the multi-monitor mirror screen.
+        Prefers the calm 'daily' occasion duas so the mirror stays serene.
+        """
+        pool = [d for d in self._duas if d.get("occasion") in ("daily", None)]
+        if not pool:
+            pool = self._duas
+        return self._pick(pool, "_last_dua_mirror_id")
 
     def get_typing_text(self, category: Optional[str] = None) -> Optional[dict]:
         """Get a random typing text. Optionally filter by category."""
