@@ -1,62 +1,86 @@
 [
   {
     "id": 1,
+    "topic": "body",
     "text": "Your body has a right over you.",
-    "source": "Prophet Muhammad ﷺ — Bukhari"
+    "source": "Prophet Muhammad ﷺ — Bukhari 1975"
   },
   {
     "id": 2,
-    "text": "Take benefit of five before five: your youth before your old age, your health before your sickness, your wealth before your poverty, your free time before your preoccupation, and your life before your death.",
-    "source": "Prophet Muhammad ﷺ — Al-Hakim"
+    "topic": "body",
+    "text": "Two blessings which many people lose: health and free time.",
+    "source": "Prophet Muhammad ﷺ — Bukhari 6412"
   },
   {
     "id": 3,
+    "topic": "strength",
     "text": "The strong believer is better and more beloved to Allah than the weak believer, while there is good in both.",
-    "source": "Prophet Muhammad ﷺ — Muslim"
+    "source": "Prophet Muhammad ﷺ — Muslim 2664"
   },
   {
     "id": 4,
-    "text": "Sitting for long periods is not just bad for your back — it raises your risk of cardiovascular disease, diabetes, and depression. Stand up. Move.",
-    "source": "Ergonomics Research"
+    "topic": "ease",
+    "text": "Make things easy, not difficult. Give glad tidings, not cause for aversion.",
+    "source": "Prophet Muhammad ﷺ — Bukhari 69"
   },
   {
     "id": 5,
-    "text": "And He it is who created the night and day and the sun and moon. They float, each in an orbit. There is order in all things — including your work and rest.",
-    "source": "Quran 21:33"
+    "topic": "time",
+    "text": "Take benefit of five before five: your youth before your old age, your health before your sickness, your wealth before your poverty, your free time before your preoccupation, and your life before your death.",
+    "source": "Prophet Muhammad ﷺ — Al-Hakim (hasan)"
   },
   {
     "id": 6,
-    "text": "Make things easy, not difficult. Give glad tidings, not cause for aversion.",
-    "source": "Prophet Muhammad ﷺ — Bukhari"
+    "topic": "harm",
+    "text": "Do not cause harm, and do not be harmed.",
+    "source": "Prophet Muhammad ﷺ — Ibn Majah"
   },
   {
     "id": 7,
-    "text": "Two blessings which many people lose: health and free time.",
-    "source": "Prophet Muhammad ﷺ — Bukhari"
-  },
-  {
-    "id": 8,
-    "text": "A 5-minute break every 25-30 minutes can increase total daily productivity by up to 25%. The break is not lost time — it is an investment.",
-    "source": "Workplace Productivity Research"
-  },
-  {
-    "id": 9,
-    "text": "Verily, with every hardship comes ease. With every hardship comes ease.",
-    "source": "Quran 94:5-6"
-  },
-  {
-    "id": 10,
+    "topic": "consistency",
     "text": "The best of deeds are those that are consistent, even if they are few.",
     "source": "Prophet Muhammad ﷺ — Bukhari & Muslim"
   },
   {
+    "id": 8,
+    "topic": "rest",
+    "text": "And your Lord says: Call upon Me, I will respond to you.",
+    "source": "Quran 40:60"
+  },
+  {
+    "id": 9,
+    "topic": "health",
+    "text": "Prolonged sitting is linked to cardiovascular disease and type 2 diabetes — even in people who exercise regularly. Standing and moving for a few minutes every 30 minutes is the single highest-impact habit for reversing that.",
+    "source": "Ergonomics & cardiology research"
+  },
+  {
+    "id": 10,
+    "topic": "eyes",
+    "text": "The 20-20-20 rule: every 20 minutes, look at something 20 feet away for 20 seconds. Screen time alone makes you blink 60% less — dryness and blur add up quietly.",
+    "source": "Ophthalmology research"
+  },
+  {
     "id": 11,
-    "text": "Stand up, for prolonged sitting causes the spine to compress unevenly. Even 2 minutes of standing resets your posture and boosts alertness.",
-    "source": "Spine Health Research"
+    "topic": "posture",
+    "text": "A forward-head posture at the desk puts the equivalent of 24–30 kg of extra load on your neck. Every 30 minutes, check: ears over shoulders, shoulders over hips.",
+    "source": "Posture & spine research"
   },
   {
     "id": 12,
-    "text": "And your Lord says: Call upon Me, I will respond to you. Indeed, those who are too proud to worship Me will enter Hell humiliated.",
-    "source": "Quran 40:60"
+    "topic": "mind",
+    "text": "A short break is not lost time — 5 minutes of rest every 25–30 minutes can lift daily productivity by up to 25%. The pause is part of the work, not an escape from it.",
+    "source": "Workplace productivity research"
+  },
+  {
+    "id": 13,
+    "topic": "dhikr",
+    "text": "Verily, with every hardship comes ease. With every hardship comes ease.",
+    "source": "Quran 94:5-6"
+  },
+  {
+    "id": 14,
+    "topic": "order",
+    "text": "And He it is who created the night and the sun and moon. They float, each in an orbit. There is order in all things — including your work and your rest.",
+    "source": "Quran 21:33 (abridged)"
   }
 ]
