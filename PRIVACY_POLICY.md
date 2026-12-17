@@ -1,7 +1,7 @@
 # QiyamBreak — Privacy Policy
 
-**Version:** 1.0  
-**Effective Date:** 2026-04-23  
+**Version:** 1.1  
+**Effective Date:** 2026-12-17  
 **Author:** S.M. Mehedy Kawser
 **Contact:** github.com/mehedyk
 
@@ -38,7 +38,7 @@ QiyamBreak does not collect, store, transmit, or process any personal data. Ther
 
 ## 3. What Is Stored Locally on Your Device
 
-QiyamBreak creates **one file** on your computer:
+QiyamBreak creates **one settings file** on your computer (plus a locally synthesized notification sound `chime.wav` if no bundled chime exists):
 
 **File location:**
 - Windows: `C:\Users\<you>\AppData\Roaming\QiyamBreak\config.json`
@@ -50,16 +50,15 @@ QiyamBreak creates **one file** on your computer:
 |-------|-----------|---------|
 | `sit_minutes` | Your timer setting | `30` |
 | `break_seconds` | Minimum break length | `120` |
-| `theme` | Your chosen overlay theme | `"fajr_dawn"` |
+| `theme` | Your chosen overlay theme | `"mosque_noor"` |
 | `random_theme` | Whether theme is randomised | `false` |
 | `show_games` | Games toggle | `true` |
 | `show_duas` | Dua corner toggle | `true` |
 | `show_tasks` | Tasks toggle | `true` |
 | `typing_mode` | Typing game mode | `"accuracy"` |
 | `sound_enabled` | Sound toggle | `true` |
-| `start_on_boot` | Startup toggle | `false` |
-| `language` | Language setting | `"en"` |
-| `game_rotation` | Which games are in rotation | `["typing", "math"]` |
+| `start_on_boot` | Startup toggle (adds/removes OS autostart entry when toggled) | `false` |
+| `game_rotation` | Which games are in rotation | `["typing", "math", "dhikr"]` |
 | `first_run` | Whether app has run before | `false` |
 | `total_breaks_taken` | How many breaks you've taken | `47` |
 | `typing_best_wpm` | Your typing personal best | `52.0` |
@@ -122,6 +121,8 @@ You are welcome and encouraged to read the code and verify these claims yourself
 - `main.py` — the entry point, no network calls
 - `timer.py` — timer logic, no network calls
 - `overlay.py` — overlay UI, no network calls
+- `sound.py` — local WAV synthesis & playback, no network calls
+- `boot.py` — local OS launch-at-login toggle, no network calls
 
 ---
 
